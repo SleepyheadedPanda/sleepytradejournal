@@ -1,0 +1,4 @@
+import React from 'react';
+export default function TradeLog({ rows, setRows, state }){
+  function saveLocal(){ localStorage.setItem('sleepy_trades', JSON.stringify(rows)); alert('Saved locally'); }
+  return (<div><div className="card mb-4"><h3>Trade Log</h3><p className="small">Upload CSV with Topstep headers or edit trades inline.</p><div style={{marginTop:8}}><button onClick={saveLocal} className="button">Save</button></div></div><div className="card"><table className="trade-table"><thead><tr><th>#</th><th>Time</th><th>Instrument</th><th>Entry</th><th>Exit</th><th>Fees</th><th>Net</th><th>R</th></tr></thead><tbody>{state.trades.map((t,i)=>(<tr key={t.Id}><td>{i+1}</td><td>{t.EnteredAt}</td><td>{t.ContractName}</td><td>{t.EntryPrice}</td><td>{t.ExitPrice}</td><td>{t.Fees}</td><td>{t.Net}</td><td>{t.R}</td></tr>))}</tbody></table></div></div>); }

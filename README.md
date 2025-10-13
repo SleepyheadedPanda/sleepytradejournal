@@ -1,0 +1,1 @@
+# Sleepy Trading Journal v3\nGenerated: 2025-10-12T01:45:32.268936 UTC\n\nImport into CodeSandbox or push to GitHub. CSV at src/data/user_trades.csv\n
