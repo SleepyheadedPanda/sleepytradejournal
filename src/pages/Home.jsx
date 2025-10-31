@@ -1,18 +1,157 @@
-import React from 'react';
-export default function Home({ state, settings, presetFirms=[] }){
-  const last = state.trades.length ? state.trades[state.trades.length-1] : null;
-  const balance = last ? last.Balance : settings.start;
-  return (<div>
-    <div className="card">
-      <h2>🌫️ The Sleepy Trading Journal</h2>
-      <p className="small">Welcome — quick status & goals</p>
-      <div style={{display:'flex',gap:12,marginTop:12}}>
-        <div style={{flex:1}} className="card"><div className="small">Current Balance</div><div style={{fontWeight:800,fontSize:18}}>${balance.toLocaleString()}</div><div className="small">Last Trade: { last ? (last.TradeDay || last.EnteredAt) : '—' }</div></div>
-        <div style={{flex:1}} className="card"><div className="small">Win Rate</div><div style={{fontWeight:800,fontSize:18}}>{computeWinRate(state)}%</div><div className="small">Goal: 60%</div></div>
-        <div style={{flex:1}} className="card"><div className="small">Progress to Target</div><div style={{fontWeight:800,fontSize:18}}>${Math.max(0,(balance - settings.start)).toFixed(2)} / ${settings.target}</div><div className="progressbar" style={{marginTop:6}}><div className="fill mint" style={{width: `${Math.min(100,Math.max(0,((balance - settings.start)/settings.target)*100))}%`}}></div></div></div>
+// src/pages/Home.jsx
+/* ────────────────────────────────────────────────
+🌤️ Home.jsx — Misty Horizon v2.6
+────────────────────────────────────────────────────
+Welcome hub of your trading journal.
+Now includes daily rotating quotes.
+──────────────────────────────────────────────────── */
+
+import React, { useEffect, useState } from "react";
+import { motion } from "framer-motion";
+import { loadFromStorage, saveToStorage } from "../utils/storage";
+import { expectancy } from "../utils/analytics";
+import { playSound } from "../utils/sound";
+
+export default function Home() {
+  const [todayPnL, setTodayPnL] = useState(0);
+  const [latestMood, setLatestMood] = useState("😌");
+  const [exp, setExp] = useState(0);
+  const [streak, setStreak] = useState(0);
+  const [quote, setQuote] = useState("");
+
+  const quotes = [
+    "Discipline is not control over your trades — it’s control over yourself.",
+    "You don’t rise to the level of your goals, you fall to the level of your discipline.",
+    "The market rewards patience, not urgency.",
+    "Consistency isn’t built in a day — it’s built every day.",
+    "Emotions are signals, not strategies.",
+    "Trading is 10% strategy, 90% self-awareness.",
+    "Stillness sharpens perception. Rest is part of discipline.",
+    "Every trade teaches, win or lose.",
+    "The calm mind sees clearly — the hurried mind sees chaos.",
+    "Master yourself, and the market will follow."
+  ];
+
+  // 🔹 Load overview data
+  useEffect(() => {
+    const trades = loadFromStorage("sleepy_trades", []);
+    const notes = loadFromStorage("sleepy_notes", []);
+
+    // Today PnL
+    const today = new Date().toISOString().slice(0, 10);
+    const todayTrades = trades.filter(
+      (t) =>
+        (t.TradeDay || t.EnteredAt || "").slice(0, 10) === today
+    );
+    const pnl = todayTrades.reduce((sum, t) => sum + (t.Net || 0), 0);
+    setTodayPnL(pnl);
+
+    // Mood (latest)
+    if (notes.length) {
+      const last = notes[notes.length - 1];
+      setLatestMood(last.mood || "😌");
+    }
+
+    // Expectancy & streaks
+    const expData = expectancy(trades);
+    setExp(expData.length ? expData.at(-1).ev : 0);
+
+    let s = 0;
+    for (let i = trades.length - 1; i >= 0; i--) {
+      if (trades[i].Net > 0) s++;
+      else break;
+    }
+    setStreak(s);
+
+    // Rotating Quote
+    const lastIndex = loadFromStorage("sleepy_quote_index", 0);
+    const nextIndex = (lastIndex + 1) % quotes.length;
+    saveToStorage("sleepy_quote_index", nextIndex);
+    setQuote(quotes[nextIndex]);
+  }, []);
+
+  const pnlColor =
+    todayPnL > 0 ? "#4CAF50" : todayPnL < 0 ? "#E57373" : "var(--misty-text)";
+
+  return (
+    <motion.div
+      className="home-container"
+      initial={{ opacity: 0, y: 15 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.6 }}
+    >
+      {/* Header */}
+      <div className="header-banner soft-glow" style={{ marginBottom: 28 }}>
+        <h2 style={{ fontWeight: 600 }}>🌫️ The Sleepy Trade Journal</h2>
+        <p className="small faint">Trade softly. Reflect deeply.</p>
       </div>
-    </div>
-    <div className="card"><h3>Daily Checklist</h3><p className="small">Track which days you journaled. Use the Journal page to create entries.</p></div>
-  </div>);
+
+      {/* Summary Cards */}
+      <div className="grid-cards">
+        <motion.div
+          whileHover={{ scale: 1.03 }}
+          whileTap={{ scale: 0.97 }}
+          className="card soft-glow"
+          onClick={() => playSound("soft-chime")}
+        >
+          <h3>💰 Today’s PnL</h3>
+          <p style={{ fontSize: 28, fontWeight: 600, color: pnlColor }}>
+            {todayPnL >= 0 ? "+" : ""}
+            {todayPnL.toFixed(2)}
+          </p>
+        </motion.div>
+
+        <motion.div
+          whileHover={{ scale: 1.03 }}
+          whileTap={{ scale: 0.97 }}
+          className="card soft-glow"
+          onClick={() => playSound("soft-chime")}
+        >
+          <h3>🧘 Mood</h3>
+          <p style={{ fontSize: 26 }}>{latestMood}</p>
+        </motion.div>
+
+        <motion.div
+          whileHover={{ scale: 1.03 }}
+          whileTap={{ scale: 0.97 }}
+          className="card soft-glow"
+          onClick={() => playSound("soft-chime")}
+        >
+          <h3>📈 Expectancy</h3>
+          <p style={{ fontSize: 24, fontWeight: 600 }}>
+            {exp >= 0 ? "+" : ""}
+            {exp.toFixed(2)}
+          </p>
+        </motion.div>
+
+        <motion.div
+          whileHover={{ scale: 1.03 }}
+          whileTap={{ scale: 0.97 }}
+          className="card soft-glow"
+          onClick={() => playSound("soft-chime")}
+        >
+          <h3>🔥 Win Streak</h3>
+          <p style={{ fontSize: 24, fontWeight: 600 }}>{streak}</p>
+        </motion.div>
+      </div>
+
+      {/* Quote Section */}
+      <motion.div
+        className="card soft-glow"
+        style={{
+          marginTop: 40,
+          textAlign: "center",
+          background:
+            "linear-gradient(135deg, rgba(224,228,236,0.75), rgba(244,245,249,0.6))",
+          backdropFilter: "blur(10px)",
+        }}
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.4 }}
+      >
+        <h3>🪞 Reflection of the Day</h3>
+        <p className="small faint">“{quote}”</p>
+      </motion.div>
+    </motion.div>
+  );
 }
-function computeWinRate(state){ if(!state.trades || !state.trades.length) return '—'; const wins = state.trades.filter(t=>t.Net>0).length; const losses = state.trades.filter(t=>t.Net<0).length; return (wins + losses) ? Math.round(100 * wins / (wins + losses)) : 0; }

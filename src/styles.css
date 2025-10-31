@@ -1,25 +1,288 @@
-:root{
-  --misty-1: #5e6888;
-  --misty-2: #efeeee;
-  --misty-3: #9fa2ae;
-  --misty-4: #868581;
-  --misty-5: #847c84;
-  --accent-mint: #DFF3EA;
-  --accent-blush: #FFDDE6;
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ────────────────────────────────
+🌫️ Misty Horizon Theme — SleepyPanda Trading Journal
+──────────────────────────────── */
+
+/* Base color variables */
+:root {
+  --misty-light: #e6e8ef;
+  --misty-linen: #e6e3e3;
+  --misty-gray: #d8d7d5;
+  --misty-haze: #d2d6e1;
+  --misty-mid: #8e9db8;
+  --misty-steel: #59627a;
+  --misty-indigo: #4c5676;
+  --misty-accent: #626c8d;
+  --misty-text: #4c5676;
+  --misty-shadow: rgba(76, 86, 118, 0.15);
+
+  /* 🪶 Additional tones for mint + soft UI elements */
+  --mint: #a4f1d8;
+  --mint-bright: #b5ffee;
+  --card-bg: rgba(255, 255, 255, 0.35);
+  --text-soft: #4c5676;
+  --text-faint: #697087;
 }
-*{box-sizing:border-box}
-body{margin:0;font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,Arial;background:linear-gradient(180deg,var(--misty-2),#ffffff 40%);color:#222}
-.header-banner{background:linear-gradient(90deg,var(--misty-1),var(--misty-5));color:white;padding:18px;border-radius:12px;box-shadow:0 8px 20px rgba(14,18,30,0.06)}
-.sidebar{width:300px;padding:18px;background:linear-gradient(180deg,var(--misty-2),#ffffff);position:fixed;height:100vh;box-shadow:4px 0 18px rgba(14,18,30,0.02);overflow:auto}
-.main{margin-left:340px;padding:24px;min-height:100vh}
-.card{background:white;border-radius:14px;padding:14px;box-shadow:0 10px 30px rgba(20,20,40,0.04);margin-bottom:16px}
-.kpi{padding:12px;border-radius:10px;background:linear-gradient(180deg,#fff,#fbfdff)}
-.progressbar{height:12px;background:#f3f5f8;border-radius:999px;overflow:hidden}
-.fill{height:100%;transition:width .8s cubic-bezier(.2,.9,.2,1)}
-.fill.mint{background:linear-gradient(90deg,var(--accent-mint),#BFE8D6)}
-.fill.blush{background:linear-gradient(90deg,var(--accent-blush),#FFC7D6)}
-.trade-table{width:100%;border-collapse:collapse}
-.trade-table th,.trade-table td{padding:8px;border-bottom:1px solid #f3f3f3;font-size:13px;text-align:center}
-.small{font-size:13px;color:#555}
-.button{padding:8px 12px;border-radius:10px;border:none;cursor:pointer;background:linear-gradient(90deg,var(--accent-mint),#BFE8D6)}
-.tooltip{border-bottom:1px dotted rgba(0,0,0,0.2);cursor:help}
+
+/* Base layout */
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+  background: linear-gradient(180deg, var(--misty-linen), var(--misty-light) 40%);
+  color: var(--misty-text);
+  line-height: 1.5;
+  transition: background 0.4s ease;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--misty-mid);
+  border-radius: 6px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--misty-indigo);
+}
+
+/* Sidebar & main layout */
+.sidebar {
+  width: 280px;
+  padding: 18px;
+  background: linear-gradient(180deg, var(--misty-light), var(--misty-linen));
+  position: fixed;
+  height: 100vh;
+  box-shadow: 4px 0 18px var(--misty-shadow);
+  overflow: auto;
+}
+
+.main {
+  margin-left: 320px;
+  padding: 24px;
+  min-height: 100vh;
+  animation: fadeIn 0.6s ease forwards;
+}
+
+/* Header */
+.header-banner {
+  background: linear-gradient(90deg, var(--misty-mid), var(--misty-indigo));
+  color: white;
+  padding: 18px;
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(14, 18, 30, 0.1);
+}
+
+/* Cards */
+.card {
+  background: var(--misty-light);
+  border-radius: 14px;
+  box-shadow: 0 4px 12px var(--misty-shadow);
+  padding: 16px;
+  border: 1px solid var(--misty-gray);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+.card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px var(--misty-shadow);
+  background: var(--misty-haze);
+}
+
+/* KPI sections */
+.kpi {
+  padding: 12px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, var(--misty-haze), var(--misty-light));
+}
+
+/* Progress bars */
+.progressbar {
+  height: 12px;
+  background: var(--misty-haze);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.fill {
+  height: 100%;
+  transition: width 0.8s cubic-bezier(0.2, 0.9, 0.2, 1);
+  background: linear-gradient(90deg, var(--misty-mid), var(--misty-indigo));
+}
+
+/* Tables */
+.trade-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.trade-table th,
+.trade-table td {
+  padding: 8px;
+  border-bottom: 1px solid var(--misty-gray);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* Buttons */
+.button {
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+  background: linear-gradient(90deg, var(--misty-mid), var(--misty-indigo));
+  color: white;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.3s ease;
+}
+.button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px var(--misty-shadow);
+  background: linear-gradient(90deg, var(--mint-bright), var(--misty-mid));
+}
+.button:active {
+  transform: scale(0.97);
+}
+
+/* Tooltips */
+.tooltip {
+  border-bottom: 1px dotted rgba(0, 0, 0, 0.2);
+  cursor: help;
+}
+
+/* Typography */
+h2, h3, h4 {
+  color: var(--misty-indigo);
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.small {
+  font-size: 13px;
+  color: var(--misty-steel);
+}
+
+/* Heatmap squares */
+.heatmap-square {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  transition: transform 0.1s ease-in-out;
+}
+.heatmap-square:hover {
+  transform: scale(1.15);
+  outline: 1px solid var(--misty-accent);
+}
+
+/* Home + Dashboard Structure */
+.home-container {
+  padding: 1.5rem;
+  color: var(--text-soft);
+}
+
+.misty-title {
+  font-family: "Poppins", sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: var(--mint-bright);
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.2);
+}
+
+.soft-glow {
+  background: var(--card-bg);
+  box-shadow: 0 2px 12px rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  transition: all 0.3s ease;
+}
+.soft-glow:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(255, 255, 255, 0.08);
+}
+
+.stats-grid {
+  display: flex;
+  gap: 12px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.stat-card {
+  flex: 1 1 200px;
+  text-align: left;
+}
+.stat-value {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-top: 4px;
+}
+
+.nav-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 10px;
+}
+.nav-card {
+  transition: all 0.3s ease;
+}
+.nav-card:hover {
+  background: rgba(255, 255, 255, 0.05);
+  transform: translateY(-3px);
+}
+
+.faint {
+  opacity: 0.8;
+  color: var(--text-faint);
+}
+
+/* 🧘 Mood / Discipline Tracker */
+.mood-grid {
+  display: flex;
+  gap: 10px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.mood-btn {
+  font-size: 1.6rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+.mood-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  transform: scale(1.1);
+}
+.mood-btn.selected {
+  background: var(--mint);
+  color: #000;
+  box-shadow: 0 0 10px rgba(0, 255, 200, 0.3);
+  transform: scale(1.15);
+}
+
+/* ────────────────────────────────
+✨ Utility Animations + Helpers
+──────────────────────────────── */
+.fade-in {
+  animation: fadeIn 0.6s ease forwards;
+}
+.slide-up {
+  animation: slideUp 0.6s ease forwards;
+}
+.blur-bg {
+  backdrop-filter: blur(8px);
+  background: rgba(255, 255, 255, 0.25);
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
